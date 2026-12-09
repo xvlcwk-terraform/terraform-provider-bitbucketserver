@@ -4,9 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	bitbucketTypes "github.com/xvlcwk-terraform/terraform-provider-bitbucketserver/bitbucket/util/types"
 	"io/ioutil"
 	"strings"
+
+	bitbucketTypes "github.com/xvlcwk-terraform/terraform-provider-bitbucketserver/bitbucket/util/types"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -95,20 +96,20 @@ func resourceBranchPermissions() *schema.Resource {
 				Type:         schema.TypeString,
 				Required:     true,
 				ForceNew:     true,
-				ValidateFunc: validation.StringInSlice([]string{"pull-request-only", "fast-forward-only", "no-deletes", "read-only"}, false),
+				ValidateFunc: validation.StringInSlice([]string{"pull-request-only", "fast-forward-only", "no-deletes", "read-only", "no-creates"}, false),
 			},
 			"exception_users": {
-				Type:     schema.TypeList,
+				Type:     schema.TypeSet,
 				Elem:     &schema.Schema{Type: schema.TypeString},
 				Optional: true,
 			},
 			"exception_groups": {
-				Type:     schema.TypeList,
+				Type:     schema.TypeSet,
 				Elem:     &schema.Schema{Type: schema.TypeString},
 				Optional: true,
 			},
 			"exception_access_keys": {
-				Type:     schema.TypeList,
+				Type:     schema.TypeSet,
 				Elem:     &schema.Schema{Type: schema.TypeString},
 				Optional: true,
 			},
@@ -125,15 +126,15 @@ func newBranchPermissionPayloadFromResource(d *schema.ResourceData) *BranchPermi
 		Type: d.Get("type").(string),
 	}
 
-	for _, item := range d.Get("exception_users").([]interface{}) {
+	for _, item := range d.Get("exception_users").(*schema.Set).List() {
 		branchPermissionPayload.Users = append(branchPermissionPayload.Users, item.(string))
 	}
 
-	for _, item := range d.Get("exception_groups").([]interface{}) {
+	for _, item := range d.Get("exception_groups").(*schema.Set).List() {
 		branchPermissionPayload.Groups = append(branchPermissionPayload.Groups, item.(string))
 	}
 
-	for _, item := range d.Get("exception_access_keys").([]interface{}) {
+	for _, item := range d.Get("exception_access_keys").(*schema.Set).List() {
 		branchPermissionPayload.AccessKeys = append(branchPermissionPayload.AccessKeys, item.(string))
 	}
 
